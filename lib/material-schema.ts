@@ -9,6 +9,7 @@ export const materialLeadSchema = z.object({
   telefone: z
     .string()
     .min(1, "WhatsApp obrigatório")
+    .max(20, "WhatsApp inválido")
     .refine((v) => isValidPhoneNumber(v), "WhatsApp inválido"),
   email: z.string().trim().email("E-mail inválido").max(200),
 });

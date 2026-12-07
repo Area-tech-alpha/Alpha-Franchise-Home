@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { leadSchema, parseTracking } from "@/lib/validation";
+import { leadSchema, parseTracking, telefoneSchema } from "@/lib/validation";
 import { lead } from "./helpers";
 
 const issues = (data: unknown) => {
@@ -40,4 +40,17 @@ test("parseTracking: só chaves conhecidas, descarta vazio e não-string", () =>
     { utm_source: "fb", landing_page: "https://x" }
   );
   assert.deepEqual(parseTracking(null), {});
+});
+
+test("telefone: limite de dígitos por país", () => {
+  const tel = (telefone: string) => telefoneSchema.safeParse(telefone).success;
+  assert.equal(tel("+5561999999999"), true);
+  assert.equal(tel("+556133334444"), true);
+  assert.equal(tel("+55619999999"), false); // faltando dígitos
+  assert.equal(tel("+5561996027742444444"), false); // dígitos a mais
+  assert.equal(tel("+12025550123"), true); // EUA: 10 dígitos
+  assert.equal(tel("+1202555012"), false);
+  assert.equal(tel("+351912345678"), true); // PT: 9 dígitos
+  assert.equal(tel("+3519123456789"), false);
+  assert.equal(tel("+55 61 99999 9999 1234567"), false); // > 20 caracteres
 });
