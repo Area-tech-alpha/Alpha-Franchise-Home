@@ -238,11 +238,11 @@ export const content = {
     // Mesmos cards de matéria do Alpha_Home (fotos recortadas em 16:9).
     items: [
       {
-        outlet: "Forbes Portugal",
+        outlet: "Forbes",
         title: "A empresa que está redefinindo o marketing gastronômico",
         text: "Como a Alpha virou referência em marketing pra restaurantes na América Latina.",
         href: "https://www.forbespt.com/assessoria-alpha-a-empresa-que-esta-a-redefinir-o-marketing-gastronomico/",
-        image: { src: "/images/midia/forbes-portugal.webp", alt: "Forbes Portugal sobre a Alpha Assessoria" },
+        image: { src: "/images/midia/forbes-portugal.webp", alt: "Forbes sobre a Alpha Assessoria" },
       },
       {
         outlet: "Caras Brasil",
