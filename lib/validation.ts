@@ -12,14 +12,18 @@ function oneOf(options: readonly string[], message: string) {
   return z.string({ message }).refine((v) => options.includes(v), message);
 }
 
+// Exportado à parte para a validação no blur do campo.
+export const telefoneSchema = z
+  .string()
+  .min(1, "Telefone obrigatório")
+  .max(20, "Telefone inválido")
+  .refine((v) => isValidPhoneNumber(v), "Telefone inválido");
+
 export const leadSchema = z
   .object({
     nome: z.string().trim().min(2, "Nome obrigatório").max(120),
     email: z.string().trim().email("E-mail inválido").max(200),
-    telefone: z
-      .string()
-      .min(1, "Telefone obrigatório")
-      .refine((v) => isValidPhoneNumber(v), "Telefone inválido"),
+    telefone: telefoneSchema,
     atuacao: oneOf(fields.atuacao.options, "Selecione sua atuação"),
     faturamento_agencia: z.string().max(80).optional(),
     inicio: oneOf(fields.inicio.options, "Selecione quando pretende iniciar"),

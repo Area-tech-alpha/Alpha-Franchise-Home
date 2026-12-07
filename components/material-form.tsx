@@ -25,6 +25,13 @@ function fallbackToE164(raw: string) {
   return digits ? `+55${digits}` : undefined;
 }
 
+// Campo provisório (antes do seletor carregar): só dígitos, espaço, parênteses, + e -.
+// maxLength comporta "+55 (61) 99999-9999".
+const RAW_PHONE_MAX_LENGTH = 19;
+function sanitizeRawPhone(raw: string) {
+  return raw.replace(/[^\d\s()+-]/g, "").slice(0, RAW_PHONE_MAX_LENGTH);
+}
+
 type FieldName = "nome" | "telefone" | "email";
 const FIELD_ORDER: FieldName[] = ["nome", "telefone", "email"];
 
@@ -64,6 +71,15 @@ export default function MaterialForm() {
 
   function clearError(field: FieldName) {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+  }
+
+  // Valida o telefone ao sair do campo (mesma regra do envio).
+  async function validatePhoneOnBlur() {
+    const phone = (PhoneField ? telefone : fallbackToE164(rawPhoneRef.current)) ?? "";
+    if (!phone) return;
+    const { materialLeadSchema } = await import("@/lib/material-schema");
+    const res = materialLeadSchema.shape.telefone.safeParse(phone);
+    setErrors((prev) => ({ ...prev, telefone: res.success ? undefined : res.error.issues[0]?.message }));
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -156,6 +172,7 @@ export default function MaterialForm() {
             invalid={!!errors.telefone}
             describedBy={errors.telefone ? "erro-telefone" : undefined}
             autoFocus={phoneFocused}
+            onBlur={validatePhoneOnBlur}
             svgFlags
           />
         ) : (
@@ -174,14 +191,18 @@ export default function MaterialForm() {
               name="telefone"
               type="tel"
               autoComplete="tel"
+              inputMode="tel"
+              maxLength={RAW_PHONE_MAX_LENGTH}
               placeholder={fields.telefone.placeholder}
               value={rawPhone}
               onChange={(e) => {
-                rawPhoneRef.current = e.target.value;
-                setRawPhone(e.target.value);
+                const v = sanitizeRawPhone(e.target.value);
+                rawPhoneRef.current = v;
+                setRawPhone(v);
                 clearError("telefone");
               }}
               onFocus={() => setPhoneFocused(true)}
+              onBlur={validatePhoneOnBlur}
               aria-invalid={!!errors.telefone}
               aria-describedby={errors.telefone ? "erro-telefone" : undefined}
               className="PhoneInputInput"

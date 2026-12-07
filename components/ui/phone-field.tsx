@@ -125,6 +125,7 @@ export default function PhoneField({
   invalid,
   describedBy,
   autoFocus,
+  onBlur,
   svgFlags = false,
 }: {
   value: string | undefined;
@@ -134,6 +135,7 @@ export default function PhoneField({
   describedBy?: string;
   autoFocus?: boolean;
   svgFlags?: boolean;
+  onBlur?: () => void;
 }) {
   return (
     <PhoneInput
@@ -143,11 +145,14 @@ export default function PhoneField({
       countries={COUNTRIES}
       labels={ptBR}
       international={false}
+      limitMaxLength
+      inputMode="tel"
       autoComplete="tel"
       autoFocus={autoFocus}
       placeholder={placeholder}
       value={value as PhoneValue | undefined}
       onChange={(v) => onChange(v)}
+      onBlur={onBlur}
       aria-invalid={invalid}
       aria-describedby={describedBy}
       className="phone-input-wrapper"

@@ -26,6 +26,13 @@ function fallbackToE164(raw: string) {
   return digits ? `+55${digits}` : undefined;
 }
 
+// Campo provisório (antes do seletor carregar): só dígitos, espaço, parênteses, + e -.
+// maxLength comporta "+55 (61) 99999-9999".
+const RAW_PHONE_MAX_LENGTH = 19;
+function sanitizeRawPhone(raw: string) {
+  return raw.replace(/[^\d\s()+-]/g, "").slice(0, RAW_PHONE_MAX_LENGTH);
+}
+
 type FormValues = {
   nome: string;
   email: string;
@@ -168,6 +175,15 @@ export default function LeadForm() {
     setErrors((prev) => ({ ...prev, atuacao: undefined, faturamento_agencia: undefined }));
   }
 
+  // Valida o telefone ao sair do campo (mesma regra do envio).
+  async function validatePhoneOnBlur() {
+    const phone = (PhoneField ? values.telefone : fallbackToE164(rawPhoneRef.current)) ?? "";
+    if (!phone) return;
+    const { telefoneSchema } = await import("@/lib/validation");
+    const res = telefoneSchema.safeParse(phone);
+    setErrors((prev) => ({ ...prev, telefone: res.success ? undefined : res.error.issues[0]?.message }));
+  }
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (sending) return;
@@ -277,6 +293,7 @@ export default function LeadForm() {
               invalid={!!errors.telefone}
               describedBy={errors.telefone ? "erro-telefone" : undefined}
               autoFocus={phoneFocused}
+              onBlur={validatePhoneOnBlur}
             />
           ) : (
             // Mesmo layout do seletor carregado, para não haver layout shift.
@@ -294,13 +311,17 @@ export default function LeadForm() {
                 name="telefone"
                 type="tel"
                 autoComplete="tel"
+                inputMode="tel"
+                maxLength={RAW_PHONE_MAX_LENGTH}
                 placeholder={fields.telefone.placeholder}
                 value={rawPhone}
                 onChange={(e) => {
-                  rawPhoneRef.current = e.target.value;
-                  setRawPhone(e.target.value);
+                  const v = sanitizeRawPhone(e.target.value);
+                  rawPhoneRef.current = v;
+                  setRawPhone(v);
                 }}
                 onFocus={() => setPhoneFocused(true)}
+                onBlur={validatePhoneOnBlur}
                 aria-invalid={!!errors.telefone}
                 aria-describedby={errors.telefone ? "erro-telefone" : undefined}
                 className="PhoneInputInput"
